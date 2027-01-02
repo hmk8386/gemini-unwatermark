@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>gemini-unwatermark — Free Lossless Gemini Watermark Remover</title>
+  <meta name="description" content="Remove Google Gemini & Imagen star watermarks directly in your browser using exact reverse alpha blending. Zero AI, zero upload, 100% local & free." />
+  <meta name="keywords" content="gemini unwatermark, gemini watermark remover, remove gemini watermark online, google gemini watermark removal, reverse alpha blending" />
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="brand">
+        <img src="../assets/logo.png" alt="gemini-unwatermark logo" class="logo" />
+        <div>
+          <h1>gemini-unwatermark</h1>
+          <p class="subtitle">Fast, lossless Gemini watermark remover — runs 100% locally in your browser.</p>
+        </div>
+      </div>
+      <a class="github-link" href="https://github.com/hmk8386/gemini-unwatermark" target="_blank" rel="noopener">
+        GitHub ↗
+      </a>
+    </header>
+
+    <main>
+      <section id="dropzone" class="dropzone" tabindex="0" aria-label="Upload image">
+        <input id="file-input" type="file" accept="image/*" hidden />
+        <div class="dropzone-content">
+          <div class="upload-icon">⬆</div>
+          <p class="dropzone-title">Drop a Gemini image here, click to browse, or press <kbd>Ctrl+V</kbd></p>
+          <p class="dropzone-hint">Supports PNG, JPEG, WebP · No upload — processed locally on your device</p>
+          <div class="dropzone-actions">
+            <button id="browse-btn" type="button" class="btn btn-primary">Choose Image</button>
+            <button id="sample-btn" type="button" class="btn btn-secondary">Try Sample Image</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="result-section" class="result-section hidden">
+        <div class="toolbar">
+          <div id="status-badge" class="badge">Processing...</div>
+          <div class="toolbar-controls">
+            <label class="format-label">
+              Format
+              <select id="format-select" class="select">
+                <option value="image/png">PNG (lossless)</option>
+                <option value="image/jpeg">JPEG (95%)</option>
+                <option value="image/webp">WebP (95%)</option>
+              </select>
+            </label>
+            <button id="download-btn" type="button" class="btn btn-primary" disabled>Download</button>
+            <button id="reset-btn" type="button" class="btn btn-secondary">New Image</button>
+          </div>
+        </div>
+
+        <div class="compare-wrapper" id="compare-wrapper">
+          <img id="img-after" class="compare-img compare-after" alt="After removing watermark" />
+          <div class="compare-before-clip" id="before-clip">
+            <img id="img-before" class="compare-img compare-before" alt="Before removing watermark" />
+          </div>
+          <div class="compare-divider" id="compare-divider">
+            <span class="compare-handle">⇆</span>
+          </div>
+          <span class="compare-label label-before">Before</span>
+          <span class="compare-label label-after">After</span>
+          <input id="compare-slider" class="compare-slider" type="range" min="0" max="100" value="50" aria-label="Before and after comparison slider" />
+        </div>
+
+        <div id="stats" class="stats"></div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <span>100% client-side · Low CPU &amp; RAM · Exact reverse alpha blending</span>
+      <span>Made by <a href="https://github.com/hmk8386" target="_blank" rel="noopener">Hmk8386</a></span>
+    </footer>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

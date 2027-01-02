@@ -96,7 +96,7 @@ sampleBtn.addEventListener("click", async (e) => {
   e.stopPropagation();
   sampleBtn.disabled = true;
   try {
-    const res = await fetch("../assets/before_clean.png");
+    const res = await fetch("assets/before_clean.png");
     const blob = await res.blob();
     const file = new File([blob], "before_clean.png", { type: blob.type || "image/png" });
     await processFile(file);

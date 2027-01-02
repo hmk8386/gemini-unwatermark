@@ -3,10 +3,95 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>gemini-unwatermark — Lossless Gemini Watermark Remover</title>
-  <meta name="description" content="Remove Google Gemini & Imagen visible star watermarks directly in your browser using exact reverse alpha blending. Zero AI, zero upload, 100% local & open source." />
-  <meta name="keywords" content="gemini unwatermark, gemini watermark remover, remove gemini watermark online, google gemini watermark removal, reverse alpha blending" />
-  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <title>Gemini Unwatermark — Free Lossless Gemini Watermark Remover Online (GUW)</title>
+  <meta name="description" content="Free online Gemini watermark remover (GUW). Remove Google Gemini & Imagen star watermarks locally in your browser with exact reverse alpha blending — zero AI blur, no uploads." />
+  <meta name="keywords" content="gemini unwatermark, gemini watermark remover, remove gemini watermark, remove gemini watermark online, gemini watermark remover github, google gemini watermark removal, imagen watermark remover, reverse alpha blending, guw" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="canonical" href="https://guw.hmk.us.ci/" />
+
+  <!-- Open Graph / Social -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="gemini-unwatermark (GUW)" />
+  <meta property="og:title" content="Gemini Unwatermark — Free Lossless Gemini Watermark Remover" />
+  <meta property="og:description" content="Remove Google Gemini & Imagen visible star watermarks in your browser using exact reverse alpha blending. Zero AI, zero uploads, 100% local." />
+  <meta property="og:url" content="https://guw.hmk.us.ci/" />
+  <meta property="og:image" content="https://guw.hmk.us.ci/assets/og.png" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Gemini Unwatermark — Free Lossless Gemini Watermark Remover" />
+  <meta name="twitter:description" content="Remove Google Gemini & Imagen visible star watermarks in your browser using exact reverse alpha blending. Zero AI, zero uploads." />
+  <meta name="twitter:image" content="https://guw.hmk.us.ci/assets/og.png" />
+
+  <!-- Structured Data (JSON-LD) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "gemini-unwatermark (GUW)",
+        "alternateName": ["GUW", "Gemini Watermark Remover"],
+        "url": "https://guw.hmk.us.ci/",
+        "description": "Free, lossless browser tool to detect and remove visible Google Gemini and Imagen corner star watermarks using exact reverse alpha blending.",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and HTML5 Canvas",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Hmk8386",
+          "url": "https://github.com/hmk8386"
+        },
+        "codeRepository": "https://github.com/hmk8386/gemini-unwatermark"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Are my images uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Processing runs 100% locally in your browser using HTML5 Canvas and JavaScript. Your images never leave your device."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this remove invisible SynthID watermarks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. It only removes the visible corner star logo added to Google Gemini generated images."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if an image has no watermark?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The detector verifies both correlation score and brightness lift, returning clean images unchanged."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which formats are supported?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Any format your browser can decode (PNG, JPEG, WebP). Export as lossless PNG, or JPEG/WebP at 95% quality."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" type="image/png" href="assets/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -17,7 +102,7 @@
   <header class="nav">
     <div class="nav-inner">
       <a class="brand" href="#">
-        <img src="../assets/logo.png" alt="gemini-unwatermark logo" class="logo" />
+        <img src="assets/logo.png" alt="gemini-unwatermark logo" class="logo" />
         <span>gemini-unwatermark</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
@@ -129,9 +214,9 @@
         </div>
 
         <div class="compare-wrapper demo-wrapper">
-          <img src="../assets/after_clean.png" class="compare-img" alt="After removing Gemini watermark" />
+          <img src="assets/after_clean.png" class="compare-img" alt="After removing Gemini watermark" />
           <div class="compare-before-clip" id="demo-before-clip">
-            <img src="../assets/before_clean.png" class="compare-img" alt="Before removing Gemini watermark" />
+            <img src="assets/before_clean.png" class="compare-img" alt="Before removing Gemini watermark" />
           </div>
           <div class="compare-divider" id="demo-divider">
             <span class="compare-handle"><i data-lucide="chevrons-left-right" class="icon-sm"></i></span>
@@ -289,7 +374,7 @@ Path("output.png").write_bytes(cleaned)</code></pre>
   <footer class="footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="../assets/logo.png" alt="gemini-unwatermark" class="footer-logo" />
+        <img src="assets/logo.png" alt="gemini-unwatermark" class="footer-logo" />
         <span>gemini-unwatermark · CC BY-NC-SA 4.0</span>
       </div>
       <div class="footer-links">

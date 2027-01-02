@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="logo.png" alt="gemini-unwatermark — Gemini Watermark Remover logo" width="128" />
+  <img src="assets/logo.png" alt="gemini-unwatermark — Gemini Watermark Remover logo" width="128" />
   <h1>gemini-unwatermark</h1>
   <p><strong>Fast, lossless Gemini watermark remover — single-file Python library &amp; CLI.</strong></p>
   <p>Detect and remove Google Gemini &amp; Imagen visible star watermarks using exact inverse alpha compositing. Zero AI, zero GPU, zero external assets.</p>
@@ -23,9 +23,19 @@
 
 ---
 
+## Demo (Before / After)
+
+| Before | After |
+| :---: | :---: |
+| <img src="assets/before_clean.png" alt="Before removing Gemini watermark" width="420" /> | <img src="assets/after_clean.png" alt="After removing Gemini watermark" width="420" /> |
+
+---
+
 ## Why `gemini-unwatermark`?
 
 Most Gemini watermark removers rely on blurry AI inpainting, heavy C++/ONNX builds, or browser extensions. **`gemini-unwatermark`** takes the mathematically exact approach in a single, portable Python file:
+
+- **Lightweight & low resource usage** — Uses modest CPU and RAM with no heavy ML runtimes, no model weights, and no GPU required. Only **Pillow** is needed.
 
 - **Exact reverse alpha blending** — Recovers original pixels mathematically instead of hallucinating them with AI inpainting.
 - **Single-file, zero bloat** — Both `48×48` and `96×96` reference alpha maps are embedded directly in [`gemini_unwatermark.py`](gemini_unwatermark.py). Only **Pillow** is required.
@@ -246,7 +256,10 @@ gemini-unwatermark/
 ├── .github/workflows/ci.yml       # GitHub Actions CI (Python 3.10–3.13)
 ├── CHANGELOG.md
 ├── CONTRIBUTING.md
-├── logo.png
+├── assets/
+│   ├── logo.png
+│   ├── before_clean.png
+│   └── after_clean.png
 ├── README.md
 └── LICENSE
 ```

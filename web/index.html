@@ -3,80 +3,275 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>gemini-unwatermark — Free Lossless Gemini Watermark Remover</title>
-  <meta name="description" content="Remove Google Gemini & Imagen star watermarks directly in your browser using exact reverse alpha blending. Zero AI, zero upload, 100% local & free." />
+  <title>gemini-unwatermark — Lossless Gemini Watermark Remover</title>
+  <meta name="description" content="Remove Google Gemini & Imagen visible star watermarks directly in your browser using exact reverse alpha blending. Zero AI, zero upload, 100% local & open source." />
   <meta name="keywords" content="gemini unwatermark, gemini watermark remover, remove gemini watermark online, google gemini watermark removal, reverse alpha blending" />
   <link rel="icon" type="image/png" href="../assets/logo.png" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="container">
-    <header class="header">
-      <div class="brand">
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#">
         <img src="../assets/logo.png" alt="gemini-unwatermark logo" class="logo" />
-        <div>
-          <h1>gemini-unwatermark</h1>
-          <p class="subtitle">Fast, lossless Gemini watermark remover — runs 100% locally in your browser.</p>
-        </div>
+        <span class="brand-name">gemini-unwatermark</span>
+      </a>
+      <div class="nav-links">
+        <a href="#tool">Tool</a>
+        <a href="#how-it-works">How it works</a>
+        <a href="#compare">Compare</a>
+        <a href="#developers">CLI / API</a>
+        <a href="#faq">FAQ</a>
       </div>
-      <a class="github-link" href="https://github.com/hmk8386/gemini-unwatermark" target="_blank" rel="noopener">
+      <a class="nav-github" href="https://github.com/hmk8386/gemini-unwatermark" target="_blank" rel="noopener">
         GitHub ↗
       </a>
-    </header>
+    </div>
+  </nav>
 
-    <main>
-      <section id="dropzone" class="dropzone" tabindex="0" aria-label="Upload image">
-        <input id="file-input" type="file" accept="image/*" hidden />
-        <div class="dropzone-content">
-          <div class="upload-icon">⬆</div>
-          <p class="dropzone-title">Drop a Gemini image here, click to browse, or press <kbd>Ctrl+V</kbd></p>
-          <p class="dropzone-hint">Supports PNG, JPEG, WebP · No upload — processed locally on your device</p>
-          <div class="dropzone-actions">
-            <button id="browse-btn" type="button" class="btn btn-primary">Choose Image</button>
-            <button id="sample-btn" type="button" class="btn btn-secondary">Try Sample Image</button>
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="eyebrow">100% Client-Side · Open Source · Zero AI</div>
+        <h1>Remove Gemini watermarks with <span>exact math</span>, not blurry inpainting.</h1>
+        <p class="hero-lead">
+          Restore the original pixels underneath the visible Google Gemini &amp; Imagen corner star
+          using reverse alpha blending. Everything runs locally in your browser — no uploads, no GPU,
+          and low CPU/RAM usage.
+        </p>
+        <div class="trust-row">
+          <span class="trust-item">✓ Files never leave your device</span>
+          <span class="trust-item">✓ Lossless PNG output</span>
+          <span class="trust-item">✓ 48×48 &amp; 96×96 adaptive detection</span>
+          <span class="trust-item">✓ Clean images left untouched</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Tool -->
+    <section id="tool" class="tool-section">
+      <div class="container">
+        <div class="tool-card">
+          <div id="dropzone" class="dropzone" tabindex="0" aria-label="Upload image">
+            <input id="file-input" type="file" accept="image/*" hidden />
+            <div class="dropzone-content">
+              <div class="upload-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="17 8 12 3 7 8"/>
+                  <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+              </div>
+              <p class="dropzone-title">Drop a Gemini image here, browse, or press <kbd>Ctrl+V</kbd></p>
+              <p class="dropzone-hint">Supports PNG, JPEG, and WebP · Instant local processing</p>
+              <div class="dropzone-actions">
+                <button id="browse-btn" type="button" class="btn btn-primary">Choose Image</button>
+                <button id="sample-btn" type="button" class="btn btn-secondary">Try Sample Image</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="result-section" class="result-section hidden">
+            <div class="toolbar">
+              <div id="status-badge" class="badge">Processing...</div>
+              <div class="toolbar-controls">
+                <label class="format-label">
+                  Output
+                  <select id="format-select" class="select">
+                    <option value="image/png">PNG (lossless)</option>
+                    <option value="image/jpeg">JPEG (95%)</option>
+                    <option value="image/webp">WebP (95%)</option>
+                  </select>
+                </label>
+                <button id="download-btn" type="button" class="btn btn-primary" disabled>Download</button>
+                <button id="reset-btn" type="button" class="btn btn-secondary">New Image</button>
+              </div>
+            </div>
+
+            <div class="compare-wrapper" id="compare-wrapper">
+              <img id="img-after" class="compare-img compare-after" alt="After removing watermark" />
+              <div class="compare-before-clip" id="before-clip">
+                <img id="img-before" class="compare-img compare-before" alt="Before removing watermark" />
+              </div>
+              <div class="compare-divider" id="compare-divider">
+                <span class="compare-handle">⇆</span>
+              </div>
+              <span class="compare-label label-before">Before</span>
+              <span class="compare-label label-after">After</span>
+              <input id="compare-slider" class="compare-slider" type="range" min="0" max="100" value="50" aria-label="Before and after comparison slider" />
+            </div>
+
+            <div id="stats" class="stats"></div>
           </div>
         </div>
-      </section>
+      </div>
+    </section>
 
-      <section id="result-section" class="result-section hidden">
-        <div class="toolbar">
-          <div id="status-badge" class="badge">Processing...</div>
-          <div class="toolbar-controls">
-            <label class="format-label">
-              Format
-              <select id="format-select" class="select">
-                <option value="image/png">PNG (lossless)</option>
-                <option value="image/jpeg">JPEG (95%)</option>
-                <option value="image/webp">WebP (95%)</option>
-              </select>
-            </label>
-            <button id="download-btn" type="button" class="btn btn-primary" disabled>Download</button>
-            <button id="reset-btn" type="button" class="btn btn-secondary">New Image</button>
+    <!-- How it works -->
+    <section id="how-it-works" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>How reverse alpha blending works</h2>
+          <p>Unlike AI inpainting that guesses missing pixels, Gemini's visible corner logo is a predictable white overlay.</p>
+        </div>
+
+        <div class="formula-card">
+          <div class="formula-col">
+            <span class="formula-label">Applied by Gemini</span>
+            <code>watermarked = α · 255 + (1 − α) · original</code>
+          </div>
+          <div class="formula-arrow">→</div>
+          <div class="formula-col">
+            <span class="formula-label">Inverted locally</span>
+            <code>original = (watermarked − α · 255) / (1 − α)</code>
           </div>
         </div>
 
-        <div class="compare-wrapper" id="compare-wrapper">
-          <img id="img-after" class="compare-img compare-after" alt="After removing watermark" />
-          <div class="compare-before-clip" id="before-clip">
-            <img id="img-before" class="compare-img compare-before" alt="Before removing watermark" />
-          </div>
-          <div class="compare-divider" id="compare-divider">
-            <span class="compare-handle">⇆</span>
-          </div>
-          <span class="compare-label label-before">Before</span>
-          <span class="compare-label label-after">After</span>
-          <input id="compare-slider" class="compare-slider" type="range" min="0" max="100" value="50" aria-label="Before and after comparison slider" />
+        <div class="grid-3">
+          <article class="info-card">
+            <span class="step-num">01</span>
+            <h3>Fast-first detection</h3>
+            <p>Checks standard <code>48×48</code> and <code>96×96</code> Gemini coordinates first, then scans the bottom-right <code>180×180</code> px corner using Pearson correlation.</p>
+          </article>
+          <article class="info-card">
+            <span class="step-num">02</span>
+            <h3>False-positive guards</h3>
+            <p>Brightness-lift checks and median alpha gain estimation ensure clean images stay untouched and edge-straddling stars aren't over-subtracted.</p>
+          </article>
+          <article class="info-card">
+            <span class="step-num">03</span>
+            <h3>Exact pixel recovery</h3>
+            <p>Applies inverse alpha compositing directly to the watermark region and exports lossless PNG (or JPEG/WebP at 95% quality).</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Comparison -->
+    <section id="compare" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Exact math vs. AI inpainting</h2>
+          <p>Why a lightweight deterministic tool beats heavy generative models for Gemini's visible watermark.</p>
         </div>
 
-        <div id="stats" class="stats"></div>
-      </section>
-    </main>
+        <div class="table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th>Feature</th>
+                <th>gemini-unwatermark</th>
+                <th>AI Inpainting Tools</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Pixel accuracy</td>
+                <td class="yes">Exact inverse recovery</td>
+                <td class="no">Guessed / blurry patch</td>
+              </tr>
+              <tr>
+                <td>Privacy</td>
+                <td class="yes">100% local in browser</td>
+                <td class="no">Usually uploaded to server</td>
+              </tr>
+              <tr>
+                <td>CPU &amp; RAM usage</td>
+                <td class="yes">Low (no ML runtime)</td>
+                <td class="no">High (model weights / GPU)</td>
+              </tr>
+              <tr>
+                <td>Safe on clean images</td>
+                <td class="yes">Returned unchanged</td>
+                <td class="no">May still alter corner</td>
+              </tr>
+              <tr>
+                <td>Python CLI &amp; batch mode</td>
+                <td class="yes">Built-in</td>
+                <td class="no">Rarely included</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
 
-    <footer class="footer">
-      <span>100% client-side · Low CPU &amp; RAM · Exact reverse alpha blending</span>
-      <span>Made by <a href="https://github.com/hmk8386" target="_blank" rel="noopener">Hmk8386</a></span>
-    </footer>
-  </div>
+    <!-- Developers -->
+    <section id="developers" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Also available as a Python library &amp; CLI</h2>
+          <p>Single-file module with only <strong>Pillow</strong> as a dependency — easy to drop into bots, pipelines, or batch scripts.</p>
+        </div>
+
+        <div class="code-grid">
+          <div class="code-card">
+            <div class="code-head">CLI</div>
+            <pre><code># Install from GitHub
+pip install git+https://github.com/hmk8386/gemini-unwatermark.git
+
+# Clean a single image or whole folder
+gemini-unwatermark input.png -o output.png
+gemini-unwatermark ./photos -r -o ./cleaned
+
+# Detect only (JSON output)
+gemini-unwatermark photo.png --detect --json</code></pre>
+          </div>
+          <div class="code-card">
+            <div class="code-head">Python API</div>
+            <pre><code>from pathlib import Path
+from gemini_unwatermark import remove_gemini_watermark_bytes
+
+raw = Path("input.png").read_bytes()
+cleaned, out_mime = remove_gemini_watermark_bytes(raw, "image/png")
+
+Path("output.png").write_bytes(cleaned)</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq" class="section section-alt">
+      <div class="container faq-container">
+        <div class="section-head">
+          <h2>Frequently asked questions</h2>
+        </div>
+
+        <details class="faq-item" open>
+          <summary>Are my images uploaded to any server?</summary>
+          <p>No. Everything runs locally inside your browser using HTML5 Canvas and JavaScript. Your images never leave your device.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does this remove invisible SynthID watermarks?</summary>
+          <p>No. <code>gemini-unwatermark</code> only removes the visible corner star logo added to Google Gemini generated images.</p>
+        </details>
+        <details class="faq-item">
+          <summary>What happens if I upload an image without a watermark?</summary>
+          <p>The detector checks both correlation score and brightness lift. If no clear watermark is found, the original image is returned unchanged.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which image formats are supported?</summary>
+          <p>Any format your browser can decode (PNG, JPEG, WebP). You can export the cleaned image as lossless PNG, or JPEG/WebP at 95% quality.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="../assets/logo.png" alt="gemini-unwatermark" class="footer-logo" />
+        <span><strong>gemini-unwatermark</strong> · CC BY-NC-SA 4.0</span>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/hmk8386/gemini-unwatermark" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://github.com/hmk8386/gemini-unwatermark/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <span>Made by <a href="https://github.com/hmk8386" target="_blank" rel="noopener">Hmk8386</a></span>
+      </div>
+    </div>
+  </footer>
 
   <script type="module" src="app.js"></script>
 </body>

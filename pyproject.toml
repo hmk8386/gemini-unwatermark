@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gemini-unwatermark"
+version = "1.1.0"
+description = "Fast, lossless Python library and CLI to detect and remove Google Gemini image watermarks using inverse alpha compositing. Zero AI, zero GPU, Pillow only."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [
+    { name = "Hmk8386" },
+]
+keywords = [
+    "gemini",
+    "gemini-unwatermark",
+    "gemini-watermark-remover",
+    "watermark-remover",
+    "unwatermark",
+    "google-gemini",
+    "imagen",
+    "reverse-alpha-blending",
+    "image-processing",
+    "cli",
+    "python",
+    "pillow",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Graphics",
+    "Topic :: Multimedia :: Graphics :: Graphics Conversion",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Topic :: Utilities",
+]
+dependencies = [
+    "Pillow>=10.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/hmk8386/gemini-unwatermark"
+Repository = "https://github.com/hmk8386/gemini-unwatermark"
+Issues = "https://github.com/hmk8386/gemini-unwatermark/issues"
+Changelog = "https://github.com/hmk8386/gemini-unwatermark/blob/main/CHANGELOG.md"
+
+[project.scripts]
+gemini-unwatermark = "gemini_unwatermark:main"
+
+[tool.setuptools]
+py-modules = ["gemini_unwatermark"]

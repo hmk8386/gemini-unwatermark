@@ -514,3 +514,211 @@ def detect_gemini_watermark_sync(data: bytes) -> dict[str, Any]:
 
 
 remove_watermark_sync = remove_gemini_watermark_bytes
+
+__version__ = "1.1.0"
+
+_SUPPORTED_EXTENSIONS = {".png", ".jpg", ".jpeg", ".webp", ".bmp", ".tiff", ".tif"}
+_EXT_TO_MIME = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".webp": "image/webp",
+    ".bmp": "image/bmp",
+    ".tiff": "image/tiff",
+    ".tif": "image/tiff",
+}
+_MIME_TO_EXT = {
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+}
+
+
+def _collect_input_files(paths: list[str], recursive: bool) -> list["Path"]:
+    from pathlib import Path
+
+    files: list[Path] = []
+    for raw in paths:
+        p = Path(raw)
+        if not p.exists():
+            log.warning("Path not found: %s", p)
+            continue
+        if p.is_file():
+            files.append(p)
+        elif p.is_dir():
+            iterator = p.rglob("*") if recursive else p.iterdir()
+            for child in sorted(iterator):
+                if child.is_file() and child.suffix.lower() in _SUPPORTED_EXTENSIONS:
+                    files.append(child)
+    return files
+
+
+def _resolve_output_path(
+    src: "Path",
+    output: str | None,
+    in_place: bool,
+    single_file: bool,
+    out_mime: str,
+    fmt_override: str | None,
+) -> "Path":
+    from pathlib import Path
+
+    target_ext = _MIME_TO_EXT.get(out_mime, src.suffix or ".png")
+    if in_place:
+        return src.with_suffix(target_ext) if fmt_override else src
+    if output:
+        out = Path(output)
+        if single_file and out.suffix:
+            return out
+        return out / f"{src.stem}{target_ext}"
+    return src.with_name(f"{src.stem}_clean{target_ext}")
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Command-line interface for gemini-unwatermark."""
+    import argparse
+    import json
+    import sys
+
+    parser = argparse.ArgumentParser(
+        prog="gemini-unwatermark",
+        description=(
+            "Detect and remove Google Gemini image watermarks using inverse "
+            "alpha compositing. Fast, lossless, zero AI."
+        ),
+    )
+    parser.add_argument(
+        "inputs",
+        nargs="+",
+        help="Input image file(s) or directory(ies).",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        default=None,
+        help="Output file path (single input) or output directory (batch).",
+    )
+    parser.add_argument(
+        "--in-place",
+        action="store_true",
+        help="Overwrite input files in place.",
+    )
+    parser.add_argument(
+        "-r",
+        "--recursive",
+        action="store_true",
+        help="Recursively scan input directories for images.",
+    )
+    parser.add_argument(
+        "-f",
+        "--format",
+        choices=("png", "jpeg", "webp"),
+        default=None,
+        help="Force output image format.",
+    )
+    parser.add_argument(
+        "--detect",
+        action="store_true",
+        help="Detect watermark only without modifying or writing images.",
+    )
+    parser.add_argument(
+        "--json",
+        action="store_true",
+        help="Print detection results as JSON (use with --detect).",
+    )
+    parser.add_argument(
+        "-v",
+        "--verbose",
+        action="store_true",
+        help="Enable verbose debug logging.",
+    )
+    parser.add_argument(
+        "-q",
+        "--quiet",
+        action="store_true",
+        help="Suppress non-error output.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+    )
+
+    args = parser.parse_args(argv)
+
+    if not HAS_PILLOW:
+        print("Error: Pillow is required. Install with: pip install Pillow", file=sys.stderr)
+        return 1
+
+    if args.verbose:
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
+    elif not args.quiet:
+        logging.basicConfig(level=logging.WARNING, format="%(message)s")
+
+    files = _collect_input_files(args.inputs, recursive=args.recursive)
+    if not files:
+        print("Error: No valid input image files found.", file=sys.stderr)
+        return 1
+
+    if args.detect:
+        results = []
+        matched = 0
+        for src in files:
+            info = detect_gemini_watermark_sync(src.read_bytes())
+            info["file"] = str(src)
+            results.append(info)
+            if info.get("match_found"):
+                matched += 1
+            if not args.json and not args.quiet:
+                if info.get("match_found"):
+                    print(
+                        f"[FOUND] {src} -> {info['name']} at ({info['x']}, {info['y']}) "
+                        f"score={info['score']:.4f} gain={info['gain']:.4f}"
+                    )
+                else:
+                    print(f"[NONE]  {src} (score={info.get('score', 0.0):.4f})")
+        if args.json:
+            payload = results[0] if len(results) == 1 else results
+            print(json.dumps(payload, indent=2))
+        return 0 if matched > 0 else 2
+
+    options = {"format": args.format} if args.format else None
+    single_file = len(files) == 1
+    processed = 0
+    errors = 0
+
+    for src in files:
+        try:
+            raw = src.read_bytes()
+            in_mime = _EXT_TO_MIME.get(src.suffix.lower(), "image/png")
+            cleaned, out_mime = remove_gemini_watermark_bytes(
+                raw,
+                mime_type=in_mime,
+                options=options,
+            )
+            dst = _resolve_output_path(
+                src,
+                output=args.output,
+                in_place=args.in_place,
+                single_file=single_file,
+                out_mime=out_mime,
+                fmt_override=args.format,
+            )
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(cleaned)
+            processed += 1
+            if not args.quiet:
+                status = "unchanged" if cleaned == raw else "cleaned"
+                print(f"[{status.upper()}] {src} -> {dst}")
+        except Exception as exc:
+            errors += 1
+            print(f"[ERROR] {src}: {exc}", file=sys.stderr)
+
+    if not args.quiet and not single_file:
+        print(f"Done: {processed} processed, {errors} failed.")
+
+    return 1 if errors and processed == 0 else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -21,6 +21,27 @@ let currentCleanedCanvas = null;
 
 preloadAlphaMaps().catch(() => {});
 
+function renderIcons() {
+  if (window.lucide && typeof window.lucide.createIcons === "function") {
+    window.lucide.createIcons();
+  }
+}
+
+document.addEventListener("DOMContentLoaded", renderIcons);
+renderIcons();
+
+const demoBeforeClip = document.getElementById("demo-before-clip");
+const demoDivider = document.getElementById("demo-divider");
+const demoSlider = document.getElementById("demo-slider");
+
+if (demoSlider && demoBeforeClip && demoDivider) {
+  demoSlider.addEventListener("input", (e) => {
+    const val = Number(e.target.value);
+    demoBeforeClip.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+    demoDivider.style.left = `${val}%`;
+  });
+}
+
 function updateSlider(val) {
   beforeClip.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
   compareDivider.style.left = `${val}%`;
@@ -125,8 +146,9 @@ async function processFile(file) {
   currentFileName = file.name.replace(/\.[^.]+$/, "") || "image";
   dropzone.classList.add("hidden");
   resultSection.classList.remove("hidden");
-  statusBadge.className = "badge";
-  statusBadge.textContent = "Processing...";
+  statusBadge.className = "status-line";
+  statusBadge.innerHTML = `<i data-lucide="loader-2" class="icon-sm spin"></i><span>Processing...</span>`;
+  renderIcons();
   downloadBtn.disabled = true;
   statsEl.innerHTML = "";
 
@@ -154,29 +176,31 @@ async function processFile(file) {
     updateSlider(50);
 
     if (changed) {
-      statusBadge.className = "badge found";
-      statusBadge.textContent = `Watermark removed (${info.name})`;
+      statusBadge.className = "status-line found";
+      statusBadge.innerHTML = `<i data-lucide="check-circle-2" class="icon-sm"></i><span>Watermark removed (${info.name})</span>`;
       statsEl.innerHTML = [
-        `<span class="stat-chip">Size: ${info.width}×${info.height}</span>`,
-        `<span class="stat-chip">Position: (${info.x}, ${info.y})</span>`,
-        `<span class="stat-chip">Score: ${info.score}</span>`,
-        `<span class="stat-chip">Gain: ${info.gain}</span>`,
-        `<span class="stat-chip">Time: ${elapsedMs} ms</span>`,
+        `<span class="stat-item">${info.width}×${info.height} px</span>`,
+        `<span class="stat-item">pos (${info.x}, ${info.y})</span>`,
+        `<span class="stat-item">score ${info.score}</span>`,
+        `<span class="stat-item">gain ${info.gain}</span>`,
+        `<span class="stat-item">${elapsedMs} ms</span>`,
       ].join("");
     } else {
-      statusBadge.className = "badge none";
-      statusBadge.textContent = "No watermark detected (unchanged)";
+      statusBadge.className = "status-line none";
+      statusBadge.innerHTML = `<i data-lucide="info" class="icon-sm"></i><span>No watermark detected — image unchanged</span>`;
       statsEl.innerHTML = [
-        `<span class="stat-chip">Size: ${info.width}×${info.height}</span>`,
-        `<span class="stat-chip">Score: ${info.score}</span>`,
-        `<span class="stat-chip">Time: ${elapsedMs} ms</span>`,
+        `<span class="stat-item">${info.width}×${info.height} px</span>`,
+        `<span class="stat-item">score ${info.score}</span>`,
+        `<span class="stat-item">${elapsedMs} ms</span>`,
       ].join("");
     }
+    renderIcons();
 
     downloadBtn.disabled = false;
   } catch (err) {
-    statusBadge.className = "badge none";
-    statusBadge.textContent = "Failed to process image";
+    statusBadge.className = "status-line none";
+    statusBadge.innerHTML = `<i data-lucide="alert-circle" class="icon-sm"></i><span>Failed to process image</span>`;
+    renderIcons();
     statsEl.textContent = String(err);
   }
 }
